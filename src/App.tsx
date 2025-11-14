@@ -8,12 +8,13 @@ import { Input } from "./components/Input"
 import { Header } from "./components/Header"
 import { Letter } from "./components/Letter"
 import { Button } from "./components/Button"
-import { LettersUsed } from "./components/LettersUsed"
+import { LettersUsed, type LettersUsedProps } from "./components/LettersUsed"
 
 
 export default function App(){
   const [attempts, setAttempts] = useState(0)
   const [letter, setLetter] = useState("")
+  const [lettersUsed, setLettersUsed] = useState<LettersUsedProps[]>([])
   const [challenge, setChallenge] = useState<Challenge | null>(null)
 
   function handleRestartGame() {
@@ -59,7 +60,7 @@ export default function App(){
           <Input autoFocus maxLength={1} placeholder="?"/>
           <Button title="Confirmar"/>
         </div>
-        <LettersUsed />
+        <LettersUsed data={lettersUsed}/>
       </main>
     </div>
   )

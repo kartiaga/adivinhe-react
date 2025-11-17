@@ -12,7 +12,7 @@ import { LettersUsed, type LettersUsedProps } from "./components/LettersUsed"
 
 
 export default function App(){
-  const [attempts, setAttempts] = useState(0)
+  const [score, setScore] = useState(0)
   const [letter, setLetter] = useState("")
   const [lettersUsed, setLettersUsed] = useState<LettersUsedProps[]>([])
   const [challenge, setChallenge] = useState<Challenge | null>(null)
@@ -26,9 +26,11 @@ export default function App(){
     const randomWord = WORDS[index]
     setChallenge(randomWord)
 
-    setAttempts(0)
+    setScore(0)
 
     setLetter("")
+
+    setLettersUsed([])
   }
 
   function handleConfirm(){
@@ -47,7 +49,14 @@ export default function App(){
       return alert("Você já utilizou a letra " + value)
     }
 
-    setLettersUsed((prevState) => [...prevState, { value, correct: false}])
+    const hits = challenge.word.toUpperCase().split("").filter((char) => char === value).length
+
+    const correct = hits > 0
+
+    const currentScore = score + hits
+
+    setLettersUsed((prevState) => [...prevState, { value, correct}])
+    setScore(currentScore)
 
     setLetter("")
   }
@@ -63,15 +72,18 @@ export default function App(){
   return (
     <div className={styles.container}>
       <main>
-        <Header current={attempts} max={10} onRestart={handleRestartGame}/>
+        <Header current={score} max={10} onRestart={handleRestartGame}/>
 
-        <Tip tip="Linguagem de programação dinâmica"></Tip>
+        <Tip tip={challenge.tip}></Tip>
 
         <div className={styles.word}>
-          {
-            challenge.word.split("").map(() => (
-              <Letter value=""/>
-          ))}
+          {challenge.word.split("").map((letter, index) => {
+              const letterUsed = lettersUsed.find((used) => used.value.toUpperCase() === letter.toUpperCase())
+
+              console.log(letterUsed)
+
+              return <Letter key={index} value={letterUsed?.value} color={letterUsed?.correct? "correct": "default"} />
+            })}
 
         </div>
 
